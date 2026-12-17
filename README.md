@@ -8,7 +8,7 @@ Minimum API: **21 (Android 5.0)**. License: Apache 2.0.
 
 ## Features
 
-- Two independent inner-shadow layers and two independent outer-shadow layers.
+- Any number of inner and outer shadow layers in Compose; the legacy XML view supports two of each.
 - Solid, linear, radial, and sweep gradients for fills; solid, linear, and sweep gradients for strokes.
 - Solid and dashed strokes with configurable caps.
 - Different radii for each corner, plus automatic corner modes.
@@ -49,8 +49,8 @@ AdvancedCard(
         strokeColorType = CardColorType.LinearGradient,
         strokeGradientColors = listOf(Color.Cyan, Color.Magenta),
         cornerType = CardCornerType.Circular,
-        shadowOuter = CardShadowPair(
-            first = CardShadowStyle(
+        shadowOuter = listOf(
+            CardShadowStyle(
                 blur = 12.dp,
                 distance = 4.dp,
                 alpha = 0.25f,
@@ -86,10 +86,10 @@ The property names below are the Compose equivalents for the legacy XML attribut
 | `stroke_CapType` | `strokeCapType: CardStrokeCap` |
 | `cornerRadius` and per-corner radii | `cornerRadius`, `cornerRadiusTopLeft/TopRight/BottomRight/BottomLeft: Dp?` |
 | `corner_Type` | `cornerType: CardCornerType` |
-| `shadow[index]_[Inner/Outer]_*` | `shadowInner`, `shadowOuter: CardShadowPair` containing `CardShadowStyle` values |
+| `shadow[index]_[Inner/Outer]_*` | `shadowInner`, `shadowOuter: List<CardShadowStyle>` |
 | `shadow_Outer_Area` | `shadowOuterArea: Dp?` |
 
-The `CardShadowPair.first` and `.second` fields are two independent layers. They map to legacy XML shadow indexes `0` and `1`; they are not gradient endpoints. A layer with `blur = 0.dp` is disabled.
+Compose shadow lists can contain any number of layers. For compatibility with XML, positions 0 and 1 correspond to XML shadow indexes `0` and `1`; additional Compose entries have no XML counterpart. A layer with `blur = 0.dp` is disabled. `AdvancedCardStyle` copies the lists to keep the style immutable.
 
 Gradient stop lists are the complete, ordered set of stops. Unlike the XML form, Compose does not have a separate `ColorEnd` property. A one-color list is duplicated to form a valid gradient; an empty list uses the default gray color.
 
@@ -290,23 +290,22 @@ XML supports two independently configured shadows of each type, indexed `0` and 
 - `Color`: shadow color.
 - `Angle`: direction in degrees, using the same clockwise convention as gradients.
 
-**Compose:** `shadowOuter` and `shadowInner` each accept a `CardShadowPair`. Configure each layer with `first` or `second` and a `CardShadowStyle`. A `blur` of `0.dp` disables that layer.
+**Compose:** `shadowOuter` and `shadowInner` are lists of `CardShadowStyle`. Compose supports any number of layers; list positions 0 and 1 map to XML indexes 0 and 1. A `blur` of `0.dp` disables that layer.
 
 ```kotlin
 AdvancedCardStyle(
-    shadowOuter = CardShadowPair(
-        first = CardShadowStyle(
+    shadowOuter = listOf(
+        CardShadowStyle(
             blur = 8.dp,
             distance = 4.dp,
             alpha = 0.2f,
             color = Color.Black,
             angle = 45f
         ),
-        second = CardShadowStyle(blur = 4.dp, color = Color.White, angle = 225f)
+        CardShadowStyle(blur = 4.dp, color = Color.White, angle = 225f),
+        CardShadowStyle(blur = 2.dp, distance = 1.dp, alpha = 0.1f, color = Color.Blue)
     ),
-    shadowInner = CardShadowPair(
-        first = CardShadowStyle(blur = 6.dp, alpha = 0.15f)
-    )
+    shadowInner = listOf(CardShadowStyle(blur = 6.dp, alpha = 0.15f))
 )
 ```
 
@@ -321,7 +320,7 @@ Outer shadows are drawn within the view bounds. The outer area reserves inset sp
 ```kotlin
 AdvancedCardStyle(
     shadowOuterArea = 12.dp,
-    shadowOuter = CardShadowPair(first = CardShadowStyle(blur = 8.dp, distance = 10.dp))
+    shadowOuter = listOf(CardShadowStyle(blur = 8.dp, distance = 10.dp))
 )
 ```
 

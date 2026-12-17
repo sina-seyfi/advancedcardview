@@ -51,17 +51,6 @@ data class CardShadowStyle(
 )
 
 /**
- * Two independent layers supported for one shadow type. `first` maps to the
- * legacy XML index 0 and `second` maps to index 1; they are not gradient-style
- * start and end values.
- */
-@Immutable
-data class CardShadowPair(
-    val first: CardShadowStyle = CardShadowStyle(),
-    val second: CardShadowStyle = CardShadowStyle()
-)
-
-/**
  * Immutable drawing configuration for [AdvancedCard](AdvancedCard.kt).
  * Dimensions use dp, alpha values use the 0f..1f range, and angles use degrees.
  * Gradient stop lists are the complete sequence of colors used by the Compose
@@ -95,12 +84,14 @@ class AdvancedCardStyle(
     val cornerRadiusBottomRight: Dp? = null,
     val cornerRadiusBottomLeft: Dp? = null,
     val cornerType: CardCornerType = CardCornerType.Custom,
-    val shadowOuter: CardShadowPair = CardShadowPair(),
-    val shadowInner: CardShadowPair = CardShadowPair(),
+    shadowOuter: List<CardShadowStyle> = emptyList(),
+    shadowInner: List<CardShadowStyle> = emptyList(),
     val shadowOuterArea: Dp? = null
 ) {
     val backgroundGradientColors: List<Color> = immutableCopy(backgroundGradientColors)
     val strokeGradientColors: List<Color> = immutableCopy(strokeGradientColors)
+    val shadowOuter: List<CardShadowStyle> = immutableCopy(shadowOuter)
+    val shadowInner: List<CardShadowStyle> = immutableCopy(shadowInner)
 
     private companion object {
         fun <T> immutableCopy(values: List<T>): List<T> =

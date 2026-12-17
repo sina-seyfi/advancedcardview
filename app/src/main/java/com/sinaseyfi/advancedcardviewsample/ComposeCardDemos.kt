@@ -44,7 +44,6 @@ import com.sinaseyfi.advancedcardview.compose.AdvancedCardStyle
 import com.sinaseyfi.advancedcardview.compose.CardBackgroundType
 import com.sinaseyfi.advancedcardview.compose.CardColorType
 import com.sinaseyfi.advancedcardview.compose.CardCornerType
-import com.sinaseyfi.advancedcardview.compose.CardShadowPair
 import com.sinaseyfi.advancedcardview.compose.CardShadowStyle
 import com.sinaseyfi.advancedcardview.compose.CardStrokeType
 import kotlin.math.atan2
@@ -79,13 +78,19 @@ internal fun SomeCardsDemo() {
                 strokeGradientAngle = 180f,
                 strokeWidth = 2.dp,
                 cornerRadius = 8.dp,
-                shadowInner = CardShadowPair(
-                    first = CardShadowStyle(
+                shadowInner = listOf(
+                    CardShadowStyle(
                         blur = 16.dp,
                         alpha = 0.32f,
                         color = Color.Black
                     )
-                )
+                ),
+                shadowOuter = listOf(
+                    CardShadowStyle(blur = 4.dp, distance = 2.dp, alpha = 0.24f, color = Color(0xFFA53AC3), angle = 315f),
+                    CardShadowStyle(blur = 10.dp, distance = 4.dp, alpha = 0.18f, color = Color(0xFF1DD5D5), angle = 135f),
+                    CardShadowStyle(blur = 16.dp, distance = 2.dp, alpha = 0.12f, color = Color(0xFF3838F8), angle = 45f)
+                ),
+                shadowOuterArea = 20.dp
             ),
             modifier = Modifier.size(width = 240.dp, height = 96.dp)
         ) {
@@ -122,8 +127,8 @@ internal fun LiftDemo() {
             style = AdvancedCardStyle(
                 backgroundColor = backgroundColor,
                 cornerRadius = 16.dp,
-                shadowOuter = CardShadowPair(first = if (lift > 0f) shadow else CardShadowStyle()),
-                shadowInner = CardShadowPair(first = if (lift < 0f) shadow else CardShadowStyle()),
+                shadowOuter = if (lift > 0f) listOf(shadow) else emptyList(),
+                shadowInner = if (lift < 0f) listOf(shadow) else emptyList(),
                 shadowOuterArea = 16.dp
             ),
             modifier = Modifier.size(width = 200.dp, height = 240.dp)
@@ -230,8 +235,8 @@ internal fun HoleDemo() {
                 style = AdvancedCardStyle(
                     backgroundColor = LiftBackground,
                     cornerType = CardCornerType.Circular,
-                    shadowInner = CardShadowPair(
-                        first = CardShadowStyle(
+                    shadowInner = listOf(
+                        CardShadowStyle(
                             blur = 4.dp,
                             distance = shadowDistance.dp,
                             alpha = 0.16f,
@@ -269,15 +274,15 @@ internal fun CalculatorDemo() {
                 style = AdvancedCardStyle(
                     backgroundColor = backgroundColor,
                     cornerType = CardCornerType.Circular,
-                    shadowOuter = CardShadowPair(
-                        first = CardShadowStyle(
+                    shadowOuter = listOf(
+                        CardShadowStyle(
                             blur = 4.dp,
                             distance = 4.dp,
                             alpha = 0.08f,
                             color = shadowColor,
                             angle = -45f
                         ),
-                        second = CardShadowStyle(
+                        CardShadowStyle(
                             blur = 4.dp,
                             distance = 4.dp,
                             alpha = 1f,

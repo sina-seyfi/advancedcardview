@@ -50,7 +50,7 @@ fun AdvancedCard(
 ) {
     val density = androidx.compose.ui.platform.LocalDensity.current
     val outerArea = remember(style, density) {
-        val hasOuterShadow = style.shadowOuter.first.blur > 0.dp || style.shadowOuter.second.blur > 0.dp
+        val hasOuterShadow = style.shadowOuter.any { it.blur > 0.dp }
         val configured = style.shadowOuterArea
         when {
             configured == null && hasOuterShadow -> 8.dp
@@ -224,11 +224,11 @@ private class AdvancedCardRenderer(
     private fun drawShadows(canvas: android.graphics.Canvas, size: Size) {
         if (!canDrawBackground() && !canDrawStroke()) return
         if (area > 0f) {
-            listOf(style.shadowOuter.first, style.shadowOuter.second).forEach { shadow ->
+            style.shadowOuter.forEach { shadow ->
                 drawOuterShadow(canvas, size, shadow)
             }
         }
-        listOf(style.shadowInner.first, style.shadowInner.second).forEach { shadow ->
+        style.shadowInner.forEach { shadow ->
             drawInnerShadow(canvas, size, shadow)
         }
     }
