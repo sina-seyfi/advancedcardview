@@ -31,7 +31,7 @@ allprojects {
 Add the library dependency:
 
 ```groovy
-implementation 'com.github.sina-seyfi:AdvancedCardView:1.0.1'
+implementation 'com.github.sina-seyfi:AdvancedCardView:2.0.0'
 ```
 
 In any app module that declares composables, enable Compose in `android.buildFeatures` and apply `org.jetbrains.kotlin.plugin.compose` with the same version as the Kotlin plugin. Add `androidx.activity:activity-compose` if the app uses `setContent` from an Activity.
