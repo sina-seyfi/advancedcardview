@@ -1,178 +1,337 @@
-# Advanced CardView for Android
-A CardView that simplifies implementing inner shadows, colorful drop shadows, gradients (specially sweep gradient), and more in Android.
-With this library you can implement beautiful __NeoMorphism concept UI__ style into your app easily.
-Minimum API is __API 21+__ (Android 5.0).
-Apache License 2.0
+# Advanced Card View for Android
 
-# Features
-* Supports 2 Inner Shadows and 2 Outer (Drop) Shadows.
-* Supports All gradients type for background and stroke.
-* Supports Dashed style stroke
-    * With different cap style support
-* Supports Different Radius for Different Corners.
+This library provides a card surface with configurable fills, strokes, gradients, rounded corners, and inner and outer shadows. **Jetpack Compose is the recommended API.** The library includes the `AdvancedCard` composable and immutable `AdvancedCardStyle` configuration.
 
-# Screens and Demos
-With this library you can implement designs like images below very easily:
+The older XML `AdvancedCardView` remains available as a `FrameLayout` compatibility API in this release. New integrations should use Compose.
 
-![Demo](/screens/screen_demo.png)
+Minimum API: **21 (Android 5.0)**. License: Apache 2.0.
 
-# Import
-First add this line to your project gradle file:
+## Features
+
+- Two independent inner-shadow layers and two independent outer-shadow layers.
+- Solid, linear, radial, and sweep gradients for fills; solid, linear, and sweep gradients for strokes.
+- Solid and dashed strokes with configurable caps.
+- Different radii for each corner, plus automatic corner modes.
+- Compose content slot clipped to the card interior.
+
+## Add the library
+
+Add JitPack to your project repositories:
+
 ```groovy
 allprojects {
     repositories {
-        // ..
+        google()
+        mavenCentral()
         maven { url 'https://jitpack.io' }
     }
 }
 ```
-And you need to add gradle dependency:
+
+Add the library dependency:
+
 ```groovy
-    implementation 'com.github.sina-seyfi:AdvancedCardView:1.0.1'
+implementation 'com.github.sina-seyfi:AdvancedCardView:1.0.1'
 ```
 
-# Usage
-__AdvancedCardView__ is a subclass of `FrameLayout` that can have multiple children base on your needs.
+In any app module that declares composables, enable Compose in `android.buildFeatures` and apply `org.jetbrains.kotlin.plugin.compose` with the same version as the Kotlin plugin. Add `androidx.activity:activity-compose` if the app uses `setContent` from an Activity.
 
-First you define view component in xml
+## Jetpack Compose
+
+`AdvancedCard` takes an `AdvancedCardStyle`, a `Modifier`, and an optional composable content slot. Dimensions are `Dp`; angles are degrees; alpha values are from `0f` to `1f`.
+
+```kotlin
+AdvancedCard(
+    style = AdvancedCardStyle(
+        backgroundType = CardBackgroundType.FillStroke,
+        backgroundColor = Color(0xFFF2F2F2),
+        strokeWidth = 1.dp,
+        strokeColorType = CardColorType.LinearGradient,
+        strokeGradientColors = listOf(Color.Cyan, Color.Magenta),
+        cornerType = CardCornerType.Circular,
+        shadowOuter = CardShadowPair(
+            first = CardShadowStyle(
+                blur = 12.dp,
+                distance = 4.dp,
+                alpha = 0.25f,
+                color = Color.Black,
+                angle = 45f
+            )
+        )
+    ),
+    modifier = Modifier.size(160.dp)
+) {
+    Text("Card content")
+}
+```
+
+### Compose style reference
+
+The property names below are the Compose equivalents for the legacy XML attributes documented later in this README.
+
+| XML attribute | Compose property |
+| --- | --- |
+| `background_Type` | `backgroundType: CardBackgroundType` |
+| `stroke_Width` | `strokeWidth: Dp` |
+| `stroke_Type` | `strokeType: CardStrokeType` |
+| `background_ColorType`, `stroke_ColorType` | `backgroundColorType`, `strokeColorType: CardColorType` |
+| `background_Color`, `stroke_Color` | `backgroundColor`, `strokeColor: Color` |
+| `background_Alpha`, `stroke_Alpha` | `backgroundAlpha`, `strokeAlpha: Float` |
+| `background_Gradient_Color*` | `backgroundGradientColors: List<Color>` |
+| `stroke_Gradient_Color*` | `strokeGradientColors: List<Color>` |
+| `background_Gradient_Angle`, `stroke_Gradient_Angle` | `backgroundGradientAngle`, `strokeGradientAngle: Float` |
+| `background_Gradient_OffCenter_X/Y` | `backgroundGradientOffCenterX/Y: Float` |
+| `stroke_Gradient_OffCenter_X/Y` | `strokeGradientOffCenterX/Y: Float` |
+| `stroke_DashSize`, `stroke_GapSize` | `strokeDashSize`, `strokeGapSize: Dp` |
+| `stroke_CapType` | `strokeCapType: CardStrokeCap` |
+| `cornerRadius` and per-corner radii | `cornerRadius`, `cornerRadiusTopLeft/TopRight/BottomRight/BottomLeft: Dp?` |
+| `corner_Type` | `cornerType: CardCornerType` |
+| `shadow[index]_[Inner/Outer]_*` | `shadowInner`, `shadowOuter: CardShadowPair` containing `CardShadowStyle` values |
+| `shadow_Outer_Area` | `shadowOuterArea: Dp?` |
+
+The `CardShadowPair.first` and `.second` fields are two independent layers. They map to legacy XML shadow indexes `0` and `1`; they are not gradient endpoints. A layer with `blur = 0.dp` is disabled.
+
+Gradient stop lists are the complete, ordered set of stops. Unlike the XML form, Compose does not have a separate `ColorEnd` property. A one-color list is duplicated to form a valid gradient; an empty list uses the default gray color.
+
+### Differences from the FrameLayout API
+
+- `AdvancedCard` is a composable, not a `FrameLayout` or Android `View`. It cannot be placed in XML or receive Android `View` children. Its content slot accepts composables; use `AndroidView` if a screen must host an existing Android `View`.
+- Size and placement are controlled with Compose `Modifier` values. Content is clipped to the card interior, and the outer shadow area is reserved as padding for the content slot.
+- To change a card, create an updated `AdvancedCardStyle` during recomposition. The style copies its gradient lists into immutable lists.
+- Radial gradients are not supported for strokes, matching the XML implementation.
+- Compose has no equivalent for the legacy `onTouched_Style`, `onTouched_Animate`, or `onTouched_Duration` attributes. Drive interaction and animation through Compose state, gesture modifiers, and animation APIs.
+- The Compose `strokeWidth` default is `0.dp`, matching the current implementation. Set it explicitly when a visible stroke is needed.
+
+## Legacy XML `AdvancedCardView` reference
+
+The XML API remains available for existing applications until the next library version. `AdvancedCardView` extends `FrameLayout`, so it can contain Android child views. Apply the attributes below to the XML view. Compose equivalents are shown in each section.
+
 ```xml
 <com.sinaseyfi.advancedcardview.AdvancedCardView
-    android:id="@+id/advancedCardView"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-<!--    child views     -->
+    <!-- Android child views -->
 
-<com.sinaseyfi.advancedcardview.AdvancedCardView/>
+</com.sinaseyfi.advancedcardview.AdvancedCardView>
 ```
 
-And then you should define xml attributes base on your needs.
-On upcoming paragraphs we explain these attributes.
+### `app:background_Type`
 
-#### `app:background_Type`
-It has three different values:
-* `fill` (__default__): View only has fill color.
-* `stroke`: View only has stroke color.
-* `fill_stroke`: View has both fill and stroke color.
+Selects which surfaces are drawn:
 
-__Caution:__ This property strictly define the view color behavior. When you define `background_Type` as __fill__ it doesn't matter if you define stroke color or width, it will be ignored.
+- `fill` (default): fill only.
+- `stroke`: stroke only.
+- `fill_stroke`: both.
 
-#### `app:stroke_Width`
-It's the width of stroke if you choose to have stroke. The default width is __1dp__.
+When set to `fill`, stroke settings do not draw a stroke. When set to `stroke`, fill settings do not draw a fill.
 
-#### `app:stroke_Type`
-It works just like `background_Type` and will define the type of stroke.
-It has two different values:
-* `solid` (__default__): View stroke is solid.
-* `dash`: View stroke is dashed.
+**Compose:** `backgroundType = CardBackgroundType.Fill`, `.Stroke`, or `.FillStroke`.
 
-__Caution:__ This property strictly define the stroke type.
-
-#### `app:[background/stroke]_ColorType`
-If you wants to implement gradients on background or stroke, you have to define __ColorType__ of them.
-We have `app:background_ColorType` property for background and `app:stroke_ColorType` for stroke.
-Both have these values (Except that __gradient_radial__ is not supported in stroke):
-* `solid` (__default__): The color is solid.
-* `gradient_linear`: The color is linear gradient.
-* `gradient_radial`: The color is radial gradient (__Stroke DOES NOT support this one__).
-* `gradient_sweep`: The color is sweep_gradient.
-
-__Caution:__ These properties are strictly define color type.
-
-#### `app:[background/stroke]_Color` and `app:[background/stroke]_Alpha`
-if you define __solid__ as your background/stroke color type, the color of background/stroke will be determined by `app:[background/stroke]_Color` property.
-
-Of course we have alpha for background/stroke: `app:[background/stroke]_Alpha`
-
-__Remember:__ `app:[background/stroke]_Alpha` will affect on gradients too.
-__Caution:__ If you defined alpha in your color hex, the library will multiply `app:[background/stroke]_Alpha` to your defined color hex alpha. So keep that in mind.
-
-#### `app:[background/stroke]_Gradient_Color[index/End]`
-If you chose one method of gradients as your background/stroke color type, you can define up to 8 colors as your gradient colors.
-Properties that define the gradient colors are:
-* `app:[background/stroke]_Gradient_Color0`
-* `app:[background/stroke]_Gradient_Color1`
-* `app:[background/stroke]_Gradient_Color2`
-* `app:[background/stroke]_Gradient_Color3`
-* `app:[background/stroke]_Gradient_Color4`
-* `app:[background/stroke]_Gradient_Color5`
-* `app:[background/stroke]_Gradient_Color6`
-* `app:[background/stroke]_Gradient_ColorEnd`
-
-You don't have to define all of these xml properties, just define as many as colors that you want on gradients in index order and last color on `app:[background/stroke]_Gradient_ColorEnd`.
-__Caution:__ you have to define __ColorEnd__ of your gradient colors, otherwise the library will assume __Color0__ as you gradient's end color.
-
-You can have infinite colors on your gradient if you define gradient colors programmatically:
 ```kotlin
-acd.[background/stroke]_Gradient_Colors = colorArray
+AdvancedCardStyle(backgroundType = CardBackgroundType.FillStroke)
 ```
 
-#### `app:[background/stroke_Gradient_Angle`
-As the name explains, you can change gradient angle. Default angle is __0__ and it means upside down.
-Angle range is from 0 to 360 and it turns clockwise.
-You can see image below:
-![Angle](/screens/angles.png)
+### `app:stroke_Width` and `app:stroke_Type`
 
-__Remember:__ These angle rules, applies on all angle attributes that we'll see in upcoming document.
+`stroke_Width` is the stroke width in dp. `stroke_Type` is `solid` (default) or `dash`.
 
-#### `app:[background/stroke]_Gradient_OffCenter_[X/Y]`
-In both __gradient_radial__ and __gradient_sweep__ the center of gradient is the center of view. You can change gradient centers with __OffCenter_X__ or __OffCenter_Y__ multipliers. The range of these multiplier are from __-1__ to __+1__ and the default is __0__ that means don't move the center. For more information about how these multipliers works, see the image below:
-![Off Center](/screens/offcenter.png)
+**Compose:** `strokeWidth: Dp` and `strokeType = CardStrokeType.Solid` or `.Dash`. The current Compose default width is `0.dp`.
 
-#### `app:stroke_DashSize`, `app:stroke_GapSize` and `app:stroke_CapType`
-If you choose to have dashed typed of stroke, you can define these attributes to change dashed behavior.
-For more information see the image below:
-![Dashed Stroke](/screens/dashed.png)
+```kotlin
+AdvancedCardStyle(
+    backgroundType = CardBackgroundType.Stroke,
+    strokeWidth = 2.dp,
+    strokeType = CardStrokeType.Dash
+)
+```
 
-#### `app:cornerRadius`, `app:cornerRadius_TopLeft`, `app:cornerRadius_TopRight`, `app:cornerRadius_BottomRight` and `app:cornerRadius_BottomLeft`
-These attributes, define corner radii. `app:cornerRadius` will change all corners simultaneously, but you can define other specific corners too.
+### `app:[background/stroke]_ColorType`
 
-__Point:__ The `app:cornerRadius` is low priority, that means if you defines this attribute and specificly define other corner radius like `app:cornerRadius_TopLeft`, top left corner radius __WILL NOT__ be determined by `app:cornerRadius` anymore. So if you want to have one corner different than others, you can define __cornerRadius__ and specifically tell library what corner you want to be different and you don't have to implement all corners individually. For example:
+Choose a color type independently for the fill and stroke:
+
+- `solid` (default)
+- `gradient_linear`
+- `gradient_radial` (fill only)
+- `gradient_sweep`
+
+**Compose:** Set `backgroundColorType` and/or `strokeColorType` to `CardColorType.Solid`, `.LinearGradient`, `.RadialGradient`, or `.SweepGradient`. `RadialGradient` on a stroke is unsupported.
+
+```kotlin
+AdvancedCardStyle(
+    backgroundColorType = CardColorType.LinearGradient,
+    strokeColorType = CardColorType.SweepGradient
+)
+```
+
+### `app:[background/stroke]_Color` and `app:[background/stroke]_Alpha`
+
+For a solid color, `background_Color` and `stroke_Color` choose the colors. `background_Alpha` and `stroke_Alpha` set opacity and also affect gradient colors. The configured alpha is multiplied by any alpha in the color itself.
+
+**Compose:** Use `backgroundColor`, `strokeColor`, `backgroundAlpha`, and `strokeAlpha`.
+
+```kotlin
+AdvancedCardStyle(
+    backgroundColor = Color(0xCCFFFFFF),
+    backgroundAlpha = 0.8f,
+    strokeColor = Color.Gray,
+    strokeAlpha = 0.5f
+)
+```
+
+### `app:[background/stroke]_Gradient_Color[index/End]`
+
+XML supports `Color0` through `Color6` and `ColorEnd`. The indexed colors are collected in order. If `ColorEnd` is omitted, the XML view repeats `Color0` at the end. Programmatic XML-view users can provide an arbitrary number of colors through the `*_Gradient_Colors` properties.
+
+**Compose:** `backgroundGradientColors` and `strokeGradientColors` each contain the full ordered color list. There is no separate `ColorEnd`; provide all the stops you want in the list.
+
+```kotlin
+AdvancedCardStyle(
+    backgroundColorType = CardColorType.LinearGradient,
+    backgroundGradientColors = listOf(Color(0xFFA53AC3), Color(0xFF8441AE)),
+    strokeColorType = CardColorType.SweepGradient,
+    strokeGradientColors = listOf(Color.Red, Color.Yellow, Color.Green, Color.Blue)
+)
+```
+
+### `app:[background/stroke]_Gradient_Angle`
+
+Angles range from 0 to 360 degrees and rotate clockwise. In XML, 0 degrees points upward. The same angle convention applies to shadow angles.
+
+![Gradient angle](/screens/angles.png)
+
+**Compose:** `backgroundGradientAngle` and `strokeGradientAngle` are degree values.
+
+```kotlin
+AdvancedCardStyle(backgroundGradientAngle = 90f, strokeGradientAngle = 180f)
+```
+
+### `app:[background/stroke]_Gradient_OffCenter_[X/Y]`
+
+Radial and sweep gradients default to the center of the card. Off-center multipliers range from -1 to 1; zero keeps the center unchanged.
+
+![Gradient off-center](/screens/offcenter.png)
+
+**Compose:** Use `backgroundGradientOffCenterX/Y` and `strokeGradientOffCenterX/Y`.
+
+```kotlin
+AdvancedCardStyle(
+    backgroundGradientOffCenterX = 0.25f,
+    backgroundGradientOffCenterY = -0.2f
+)
+```
+
+### `app:stroke_DashSize`, `app:stroke_GapSize`, and `app:stroke_CapType`
+
+For a dashed stroke, configure the dash length, gap length, and cap style (`square`, `butt`, or `round`).
+
+![Dashed stroke](/screens/dashed.png)
+
+**Compose:** Use `strokeDashSize`, `strokeGapSize`, and `strokeCapType = CardStrokeCap.Square`, `.Butt`, or `.Round`.
+
+```kotlin
+AdvancedCardStyle(
+    strokeType = CardStrokeType.Dash,
+    strokeDashSize = 8.dp,
+    strokeGapSize = 4.dp,
+    strokeCapType = CardStrokeCap.Round
+)
+```
+
+### `app:cornerRadius` and per-corner radius attributes
+
+`cornerRadius` sets the base radius. `cornerRadius_TopLeft`, `cornerRadius_TopRight`, `cornerRadius_BottomRight`, and `cornerRadius_BottomLeft` override individual corners.
+
 ```xml
 <com.sinaseyfi.advancedcardview.AdvancedCardView
-    android:id="@+id/advancedCardView"
     android:layout_width="128dp"
     android:layout_height="128dp"
     app:background_Type="stroke"
     app:stroke_Color="#808080"
     app:cornerRadius="64dp"
-    app:cornerRadius_TopRight="16dp">
+    app:cornerRadius_TopRight="16dp" />
 ```
-Will have the result like this:
 
-![Corner Radius Example](/screens/corner_radius_example.png)
+**Compose:** Use `cornerRadius` and any specific `cornerRadiusTopLeft`, `cornerRadiusTopRight`, `cornerRadiusBottomRight`, and `cornerRadiusBottomLeft` values. Specific values override the base radius.
 
-#### `app:corner_Type`
-It will automate and calculate the corner radius for you base of these values:
-* `custom` (__default__): The library will take corner radii from you.
-* `rectangular`: It will set corner radius to __0dp__ no matter if you defined relevant attributes.
-* `circular`: It will make circular the edges of view. If you have view with equal width and height (sqauare), it will make it a circle. In this method, the library calculate minimum edge length of view and set corner radius to __half__ of it to make it cirle.
-* `third`: It curves the corners, but with less tension than `circular`. Library calculate minimum edge length of view and set corner radius to __one third__ of it.
-* `quarter`: Same as __third__ method, but library set the corner radius as __quarter__ of minimum edge length.
+```kotlin
+AdvancedCard(
+    style = AdvancedCardStyle(
+        backgroundType = CardBackgroundType.Stroke,
+        strokeColor = Color(0xFF808080),
+        cornerRadius = 64.dp,
+        cornerRadiusTopRight = 16.dp
+    ),
+    modifier = Modifier.size(128.dp)
+)
+```
 
-For more information about how these methods works, see the image below:
-![Corner Type](/screens/corner_type.png)
+![Different corner radii](/screens/corner_radius_example.png)
 
-#### `app:shadow[index]_[Inner/Outer]_[Blur/Distance/Alpha/Color/Angle]`
-Finally we have attributes that define shadows for us. So if we want to define first inner shadow's blur by the naming convection, we will have attribute like this: `app:shadow0_Inner_Blur`.
-Shadow Properties are described below:
-* `Blur`: Defines blurriness of shadow.
-* `Distance`: Defines distance of shadow.
-* `Alpha`: Defines alpha of shadow.
-* `Color`: Defines color of shadow.
-* `Angle`: Defines angle of shadow.
+### `app:corner_Type`
 
-__Remember:__ Angle behavior is just same as gradient angle that we discussed before.
-__Caution:__ `Blur` attribute has to be defined, otherwise library don't draw related shadow.
+Corner modes are `custom` (default), `rectangular`, `circular`, `third`, and `quarter`. The automatic modes calculate a base radius from the card's minimum edge: half, one third, or one quarter. Explicit per-corner radii override that base in the current implementation.
 
-#### `app:shadow_Outer_Area` and how library draw outer (drop) shadows
-From api 26, android framework doesn't let the views to draw outside of their boundaries. For this problem to be fixed, outer shadows are part of view boundaries. This means that we have __inset__ or __padding__ if we draw outer shadows as the image below explains. The `app:shadow_Outer_Area` parameter defines how much inset we needs for outer shadows. This parameter will have default value of __8dp__ as soon as you declare first outer shadow, otherwise we don't have any inset.
-When `app:shadow_Outer_Area` is defined, library automatically sets padding so the child views doesn't clip unnaturally.
-![Shadow Outer Area](/screens/shadow_outer_area.png)
+![Corner types](/screens/corner_type.png)
 
-__Point:__ For most cases __8dp__ inset is enough, it means that if you have outer shadows' distance less than 8dp, view boundaries won't clip outer shadows. But if you have outer shadows' distance more than 8dp, change this attribute properly.
-__Remember:__ This value is only matters for outer shadows not the inner shadows.
-__Caution:__ Let the library automatically sets padding and don't sets padding manually. You can use `margin` for your view children to adjust their positions.
+**Compose:** Set `cornerType` to `CardCornerType.Custom`, `.Rectangular`, `.Circular`, `.Third`, or `.Quarter`.
 
-### Thank You for using my library.
+```kotlin
+AdvancedCardStyle(cornerType = CardCornerType.Circular)
+```
+
+### `app:shadow[index]_[Inner/Outer]_[Blur/Distance/Alpha/Color/Angle]`
+
+XML supports two independently configured shadows of each type, indexed `0` and `1`. Each shadow has:
+
+- `Blur`: blur radius. XML requires this attribute for the shadow to be drawn.
+- `Distance`: offset magnitude.
+- `Alpha`: opacity from 0 to 1.
+- `Color`: shadow color.
+- `Angle`: direction in degrees, using the same clockwise convention as gradients.
+
+**Compose:** `shadowOuter` and `shadowInner` each accept a `CardShadowPair`. Configure each layer with `first` or `second` and a `CardShadowStyle`. A `blur` of `0.dp` disables that layer.
+
+```kotlin
+AdvancedCardStyle(
+    shadowOuter = CardShadowPair(
+        first = CardShadowStyle(
+            blur = 8.dp,
+            distance = 4.dp,
+            alpha = 0.2f,
+            color = Color.Black,
+            angle = 45f
+        ),
+        second = CardShadowStyle(blur = 4.dp, color = Color.White, angle = 225f)
+    ),
+    shadowInner = CardShadowPair(
+        first = CardShadowStyle(blur = 6.dp, alpha = 0.15f)
+    )
+)
+```
+
+### `app:shadow_Outer_Area`
+
+Outer shadows are drawn within the view bounds. The outer area reserves inset space so the shadows are not clipped and the FrameLayout's children are padded inward. If an outer shadow is configured and this attribute is omitted, the XML view uses 8dp.
+
+![Outer shadow area](/screens/shadow_outer_area.png)
+
+**Compose:** `shadowOuterArea` reserves the same space around the card and pads the content slot. If omitted while an outer shadow has positive blur, Compose also defaults to 8dp. Set it explicitly when a different inset is needed.
+
+```kotlin
+AdvancedCardStyle(
+    shadowOuterArea = 12.dp,
+    shadowOuter = CardShadowPair(first = CardShadowStyle(blur = 8.dp, distance = 10.dp))
+)
+```
+
+For most cases, 8dp is enough when the shadow distance is below 8dp. Increase the area when the shadow extends farther. Compose callers can apply their own content `Modifier.padding` for additional layout spacing.
+
+## Acknowledgements
+
+Thank you for using Advanced Card View.
+
+## Legacy view lifecycle
+
+`AdvancedCardView` remains available for existing XML applications in this version. It is a `FrameLayout` and accepts Android child views. The library is moving to the Compose API and the FrameLayout-based `AdvancedCardView` will be removed in the next version. Migrate new screens to `AdvancedCard`; plan to migrate existing XML screens before upgrading to that version.
 

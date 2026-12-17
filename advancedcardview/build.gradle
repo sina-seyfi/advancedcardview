@@ -1,5 +1,6 @@
 apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 
 group = 'com.github.sina-seyfi'
 version = '1.0.0'
@@ -7,6 +8,10 @@ version = '1.0.0'
 android {
     namespace 'com.sinaseyfi.advancedcardview'
     compileSdkVersion 35
+
+    buildFeatures {
+        compose true
+    }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
@@ -37,6 +42,9 @@ android {
 }
 
 dependencies {
+    api platform('androidx.compose:compose-bom:2025.05.00')
+    api 'androidx.compose.foundation:foundation'
+    api 'androidx.compose.ui:ui'
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation 'androidx.appcompat:appcompat:1.7.1'
     implementation 'androidx.core:core-ktx:1.15.0'
