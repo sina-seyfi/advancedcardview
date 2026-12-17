@@ -5,15 +5,18 @@ import android.os.Bundle
 import android.util.Log
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import kotlinx.android.synthetic.main.activity_main.*
+import com.sinaseyfi.advancedcardviewsample.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
 
+    private lateinit var binding: ActivityMainBinding
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-        list.layoutManager = LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
-        list.adapter = ListAdapter(this)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        binding.list.layoutManager = LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
+        binding.list.adapter = ListAdapter(this)
         sampleAlgorithm(intArrayOf(1, 2, 3, 4))
     }
 

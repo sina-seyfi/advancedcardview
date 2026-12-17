@@ -3,14 +3,17 @@ package com.sinaseyfi.advancedcardviewsample
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import androidx.recyclerview.widget.GridLayoutManager
-import kotlinx.android.synthetic.main.activity_calculator.*
+import com.sinaseyfi.advancedcardviewsample.databinding.ActivityCalculatorBinding
 
 class CalculatorActivity : AppCompatActivity() {
 
+    private lateinit var binding: ActivityCalculatorBinding
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_calculator)
-        buttons_list.adapter = CalculatorButtonListAdapter()
-        buttons_list.layoutManager = GridLayoutManager(applicationContext, 4)
+        binding = ActivityCalculatorBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        binding.buttonsList.adapter = CalculatorButtonListAdapter()
+        binding.buttonsList.layoutManager = GridLayoutManager(applicationContext, 4)
     }
 }

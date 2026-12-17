@@ -6,12 +6,14 @@ import android.util.Log
 import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
-import kotlinx.android.synthetic.main.activity_a_hole_in_your_screen.*
+import com.sinaseyfi.advancedcardviewsample.databinding.ActivityAHoleInYourScreenBinding
 import kotlin.math.abs
 import kotlin.math.asin
 import kotlin.math.sqrt
 
 class AHoleInYourScreenActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityAHoleInYourScreenBinding
 
     private var maxShadowDistance = 0
     private var centerX = 0
@@ -29,8 +31,9 @@ class AHoleInYourScreenActivity : AppCompatActivity() {
         centerY = this.resources.displayMetrics.heightPixels / 2
 
 
-        setContentView(R.layout.activity_a_hole_in_your_screen)
-        hole_screen.setOnTouchListener(onScreenTouched)
+        binding = ActivityAHoleInYourScreenBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        binding.holeScreen.setOnTouchListener(onScreenTouched)
     }
 
     private fun setShadowDistance(x: Int, y: Int) {
@@ -46,9 +49,9 @@ class AHoleInYourScreenActivity : AppCompatActivity() {
         else if(x >= centerX && y >= centerY) angle = 180 - angle
         else if(x <= centerX && y <= centerY) angle *= -1
         else if(x <= centerX && y >= centerY) angle += 180
-        hole.setShadowInnerDistance(0, shadowDistance)
-        hole.setShadowInnerAngle(0, angle.toFloat())
-        hole.invalidate()
+        binding.hole.setShadowInnerDistance(0, shadowDistance)
+        binding.hole.setShadowInnerAngle(0, angle.toFloat())
+        binding.hole.invalidate()
     }
 
     private var onScreenTouched = object: View.OnTouchListener {

@@ -1,7 +1,7 @@
 # Advanced CardView for Android
 A CardView that simplifies implementing inner shadows, colorful drop shadows, gradients (specially sweep gradient), and more in Android.
 With this library you can implement beautiful __NeoMorphism concept UI__ style into your app easily.
-Minimum api is __Api 14+__ (Android 4.0.0).
+Minimum API is __API 21+__ (Android 5.0).
 Apache License 2.0
 
 # Features

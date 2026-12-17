@@ -7,10 +7,12 @@ import android.util.Log
 import android.util.TypedValue
 import android.widget.SeekBar
 import com.google.android.material.animation.ArgbEvaluatorCompat
-import kotlinx.android.synthetic.main.activity_lift_it_up.*
+import com.sinaseyfi.advancedcardviewsample.databinding.ActivityLiftItUpBinding
 import kotlin.math.max
 
 class LiftItUpActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityLiftItUpBinding
 
     private var maxShadow = 16f
     private val alpha = 0.2f
@@ -21,31 +23,32 @@ class LiftItUpActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_lift_it_up)
+        binding = ActivityLiftItUpBinding.inflate(layoutInflater)
+        setContentView(binding.root)
         maxShadow = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, maxShadow, resources.displayMetrics)
-        lift_amount.setOnSeekBarChangeListener(onLiftChanged)
+        binding.liftAmount.setOnSeekBarChangeListener(onLiftChanged)
     }
 
     private fun setShadow(progress: Int) {
         var positiveFraction = ((progress - 100) / 100f)
         var negativeFraction = ((100 - progress) / 100f)
         if(progress > 100) {
-            card.setShadowInnerAlpha(0, 0f)
-            card.setShadowInnerBlur(0, 0f)
-            card.setShadowOuterAlpha(0, alpha)
-            card.setShadowOuterBlur(0, positiveFraction * maxShadow)
-            card.background_Color = argbEvaluatorCompat.evaluate(positiveFraction, backgroundColor, positiveLiftColor)
+            binding.card.setShadowInnerAlpha(0, 0f)
+            binding.card.setShadowInnerBlur(0, 0f)
+            binding.card.setShadowOuterAlpha(0, alpha)
+            binding.card.setShadowOuterBlur(0, positiveFraction * maxShadow)
+            binding.card.background_Color = argbEvaluatorCompat.evaluate(positiveFraction, backgroundColor, positiveLiftColor)
         } else if(progress == 100) {
-            card.setShadowInnerAlpha(0, 0f)
-            card.setShadowOuterAlpha(0, 0f)
+            binding.card.setShadowInnerAlpha(0, 0f)
+            binding.card.setShadowOuterAlpha(0, 0f)
         } else {
-            card.setShadowOuterAlpha(0, 0f)
-            card.setShadowOuterBlur(0, 0f)
-            card.setShadowInnerAlpha(0, alpha)
-            card.setShadowInnerBlur(0, negativeFraction * maxShadow)
-            card.background_Color = argbEvaluatorCompat.evaluate(negativeFraction, backgroundColor, negativeLiftColor)
+            binding.card.setShadowOuterAlpha(0, 0f)
+            binding.card.setShadowOuterBlur(0, 0f)
+            binding.card.setShadowInnerAlpha(0, alpha)
+            binding.card.setShadowInnerBlur(0, negativeFraction * maxShadow)
+            binding.card.background_Color = argbEvaluatorCompat.evaluate(negativeFraction, backgroundColor, negativeLiftColor)
         }
-        card.invalidate()
+        binding.card.invalidate()
     }
 
     private val onLiftChanged = object: SeekBar.OnSeekBarChangeListener {

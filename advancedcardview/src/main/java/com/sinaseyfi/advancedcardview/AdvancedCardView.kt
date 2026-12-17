@@ -85,7 +85,7 @@ class AdvancedCardView: FrameLayout {
         Inner
     }
 
-    private val DEBUG_MODE = true
+    private val DEBUG_MODE = false
     private val DEBUG_fill_color = Color.rgb(128, 128, 128)
     private val DEBUG_stroke_color = Color.rgb(0, 0, 255)
     private val DEBUG_stroke_width = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 1f, resources.displayMetrics)
@@ -423,6 +423,7 @@ class AdvancedCardView: FrameLayout {
         background_Paint.alpha = mapAlphaTo255(background_Alpha)
         background_Paint.color = background_Color
         when(background_ColorType) {
+            ColorType.Solid -> {}
             ColorType.Gradient_Linear -> background_Paint.shader = getLinearShader(
                 background_Gradient_Colors,
                 background_Gradient_Angle
@@ -456,6 +457,8 @@ class AdvancedCardView: FrameLayout {
             stroke_Paint.color = stroke_Color
         }
         when(stroke_ColorType) {
+            ColorType.Solid,
+            ColorType.Gradient_Radial -> {}
             ColorType.Gradient_Linear -> stroke_Paint.shader = getLinearShader(
                 stroke_Gradient_Colors,
                 stroke_Gradient_Angle
@@ -1284,7 +1287,7 @@ class AdvancedCardView: FrameLayout {
         }
     }
 
-    override fun onDraw(canvas: Canvas?) {
+    override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         drawBackground(canvas)
         drawStroke(canvas)
@@ -1292,8 +1295,8 @@ class AdvancedCardView: FrameLayout {
         drawDebugMode(canvas)
     }
 
-    override fun drawChild(canvas: Canvas?, child: View?, drawingTime: Long): Boolean {
-        canvas?.clipPath(getNoStrokePath())
+    override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
+        canvas.clipPath(getNoStrokePath())
         return super.drawChild(canvas, child, drawingTime)
     }
 

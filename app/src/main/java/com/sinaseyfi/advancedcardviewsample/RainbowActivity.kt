@@ -8,9 +8,11 @@ import android.os.Bundle
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import com.google.android.material.animation.AnimationUtils
-import kotlinx.android.synthetic.main.activity_rainbow.*
+import com.sinaseyfi.advancedcardviewsample.databinding.ActivityRainbowBinding
 
 class RainbowActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityRainbowBinding
 
     val hue0 = Color.rgb(255, 26, 26)
     val hue15 = Color.rgb(255, 83, 26)
@@ -63,9 +65,10 @@ class RainbowActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_rainbow)
-        rainbow.stroke_Gradient_Colors = colorArray
-        rotate_it.setOnClickListener(rotateItListener)
+        binding = ActivityRainbowBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        binding.rainbow.stroke_Gradient_Colors = colorArray
+        binding.rotateIt.setOnClickListener(rotateItListener)
     }
 
     private val rotateItListener = object: View.OnClickListener {
@@ -75,23 +78,23 @@ class RainbowActivity : AppCompatActivity() {
                 duration = 5000
             }
             valueAnimator.addUpdateListener {
-                rainbow.stroke_Gradient_Angle = it.animatedValue as Float
-                rainbow.invalidate()
+                binding.rainbow.stroke_Gradient_Angle = it.animatedValue as Float
+                binding.rainbow.invalidate()
             }
             valueAnimator.addListener(object: Animator.AnimatorListener {
-                override fun onAnimationRepeat(animation: Animator?) {
+                override fun onAnimationRepeat(animation: Animator) {
                     TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
                 }
 
-                override fun onAnimationEnd(animation: Animator?) {
-                    rotate_it.visibility = View.VISIBLE
+                override fun onAnimationEnd(animation: Animator) {
+                    binding.rotateIt.visibility = View.VISIBLE
                 }
 
-                override fun onAnimationStart(animation: Animator?) {
-                    rotate_it.visibility = View.INVISIBLE
+                override fun onAnimationStart(animation: Animator) {
+                    binding.rotateIt.visibility = View.INVISIBLE
                 }
 
-                override fun onAnimationCancel(animation: Animator?) {
+                override fun onAnimationCancel(animation: Animator) {
                     TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
                 }
 

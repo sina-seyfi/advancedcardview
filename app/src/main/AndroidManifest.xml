@@ -9,18 +9,24 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
-        <activity android:name=".CalculatorActivity"></activity>
-        <activity android:name=".SomeCardsActivity" />
+        <activity android:name=".CalculatorActivity"
+            android:exported="false"></activity>
+        <activity android:name=".SomeCardsActivity"
+            android:exported="false"/>
         <activity
             android:name=".RainbowActivity"
-            android:label="Rotate It !" />
+            android:label="Rotate It !"
+            android:exported="false"/>
         <activity
             android:name=".LiftItUpActivity"
-            android:label="Lift It Up!!" />
+            android:label="Lift It Up!!"
+            android:exported="false"/>
         <activity
             android:name=".AHoleInYourScreenActivity"
-            android:label="A Hole In Your Screen" />
-        <activity android:name=".MainActivity">
+            android:label="A Hole In Your Screen"
+            android:exported="false"/>
+        <activity android:name=".MainActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
