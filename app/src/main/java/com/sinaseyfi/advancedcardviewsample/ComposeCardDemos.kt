@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -196,7 +195,7 @@ internal fun HoleDemo() {
         val dy = position.y - centerY
         val halfDiameter = sqrt(centerX * centerX + centerY * centerY)
         val distance = sqrt(dx * dx + dy * dy)
-        shadowDistance = if (halfDiameter == 0f) 0f else (distance / halfDiameter * 4f).coerceIn(0f, 4f)
+        shadowDistance = if (halfDiameter == 0f) 0f else (distance / halfDiameter * 16f).coerceIn(0f, 16f)
         shadowAngle = if (distance == 0f) 0f else Math.toDegrees(atan2(-dx.toDouble(), dy.toDouble())).toFloat()
     }
 
@@ -237,7 +236,7 @@ internal fun HoleDemo() {
                     cornerType = CardCornerType.Circular,
                     shadowInner = listOf(
                         CardShadowStyle(
-                            blur = 4.dp,
+                            blur = 16.dp,
                             distance = shadowDistance.dp,
                             alpha = 0.16f,
                             color = Color.Black,
@@ -245,7 +244,7 @@ internal fun HoleDemo() {
                         )
                     )
                 ),
-                modifier = Modifier.size(32.dp)
+                modifier = Modifier.size(128.dp)
             )
         }
     }
@@ -253,49 +252,51 @@ internal fun HoleDemo() {
 
 @Composable
 internal fun CalculatorDemo() {
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(4),
-        modifier = Modifier.fillMaxSize().background(Color(0xFFF0F5F7)).padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+    Row(
+        modifier = Modifier.fillMaxSize().background(Color(0xFFF0F5F7)),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        items(16) { position ->
-            val column = position % 4 + 1
-            val row = position / 4 + 1
-            val isEquals = row == 4 && column == 3
-            val textColor = when {
-                column == 4 -> Color(0xFFD51B1B)
-                isEquals -> Color.White
-                else -> Color(0xFF2C4EB3)
-            }
-            val backgroundColor = if (isEquals) Color(0xFF2C4EB3) else Color(0xFFF0F5F7)
-            val shadowColor = if (column == 4) Color(0xFFD51B1B) else Color(0xFF2C4EB3)
-            AdvancedCard(
-                style = AdvancedCardStyle(
-                    backgroundColor = backgroundColor,
-                    cornerType = CardCornerType.Circular,
-                    shadowOuter = listOf(
-                        CardShadowStyle(
-                            blur = 4.dp,
-                            distance = 4.dp,
-                            alpha = 0.08f,
-                            color = shadowColor,
-                            angle = -45f
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(4),
+            modifier = Modifier.fillMaxWidth().padding(32.dp),
+        ) {
+            items(16) { position ->
+                val column = position % 4 + 1
+                val row = position / 4 + 1
+                val isEquals = row == 4 && column == 3
+                val textColor = when {
+                    column == 4 -> Color(0xFFD51B1B)
+                    isEquals -> Color(0xFF2C4EB3)
+                    else -> Color(0xFF404040)
+                }
+                val shadowColor = if (column == 4) Color(0xFFD51B1B) else Color(0xFF2C4EB3)
+                AdvancedCard(
+                    style = AdvancedCardStyle(
+                        backgroundColor = Color(0xFFF0F5F7),
+                        cornerType = CardCornerType.Circular,
+                        shadowOuter = listOf(
+                            CardShadowStyle(
+                                blur = 12.dp,
+                                distance = 9.dp,
+                                alpha = 0.08f,
+                                color = shadowColor,
+                                angle = -45f
+                            ),
+                            CardShadowStyle(
+                                blur = 12.dp,
+                                distance = 9.dp,
+                                alpha = 1f,
+                                color = Color.White,
+                                angle = 135f
+                            )
                         ),
-                        CardShadowStyle(
-                            blur = 4.dp,
-                            distance = 4.dp,
-                            alpha = 1f,
-                            color = Color.White,
-                            angle = 135f
-                        )
+                        shadowOuterArea = 12.dp
                     ),
-                    shadowOuterArea = 8.dp
-                ),
-                modifier = Modifier.fillMaxWidth().aspectRatio(1f)
-            ) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(calculatorLabel(position), color = textColor, fontSize = 16.sp)
+                    modifier = Modifier.fillMaxWidth().aspectRatio(1f)
+                ) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(calculatorLabel(position), color = textColor, fontSize = 22.sp)
+                    }
                 }
             }
         }
